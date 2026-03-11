@@ -1,0 +1,506 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model List<_Menue>
+@{
+    int Lan = CurrentSetLanguage.Lan;
+    DateConvert dc = new DateConvert();
+}
+<style>
+    .hovereffect {
+        width: 100%;
+        height: 100%;
+        float: left;
+        overflow: hidden;
+        position: relative;
+        text-align: center;
+        cursor: default;
+    }
+
+        .hovereffect .overlay {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+        }
+
+        .hovereffect img {
+            display: block;
+            position: relative;
+            -webkit-transition: all 0.4s ease-in;
+            transition: all 0.4s ease-in;
+        }
+
+        .hovereffect:hover img {
+            filter: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg"><filter id="filter"><feColorMatrix type="matrix" color-interpolation-filters="sRGB" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0" /><feGaussianBlur stdDeviation="3" /></filter></svg>#filter');
+            filter: grayscale(1) blur(3px);
+            -webkit-filter: grayscale(1) blur(3px);
+            -webkit-transform: scale(1.2);
+            -ms-transform: scale(1.2);
+            transform: scale(1.2);
+        }
+
+        .hovereffect h2 {
+            text-transform: uppercase;
+            text-align: center;
+            position: relative;
+            font-size: 17px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .hovereffect a.info {
+            display: inline-block;
+            text-decoration: none;
+            padding: 7px 14px;
+            border: 1px solid #fff;
+            margin: 50px 0 0 0;
+            background-color: transparent;
+        }
+
+            .hovereffect a.info:hover {
+                box-shadow: 0 0 5px #fff;
+            }
+
+        .hovereffect a.info, .hovereffect h2 {
+            -webkit-transform: scale(0.7);
+            -ms-transform: scale(0.7);
+            transform: scale(0.7);
+            -webkit-transition: all 0.4s ease-in;
+            transition: all 0.4s ease-in;
+            opacity: 0;
+            filter: alpha(opacity=0);
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .hovereffect:hover a.info, .hovereffect:hover h2 {
+            opacity: 1;
+            filter: alpha(opacity=100);
+            -webkit-transform: scale(1);
+            -ms-transform: scale(1);
+            transform: scale(1);
+        }
+</style>
+<style>
+    .btnBoy {
+        cursor: pointer;
+        line-height: 28px;
+        font-size: 14px;
+        padding: 2px 18px;
+        background-color: #1bc0f8;
+        color: #fff;
+        border-radius: 20px;
+        -moz-border-radius: 20px;
+        -webkit-border-radius: 20px;
+        margin: 0;
+    }
+</style>
+<style>
+    #fil-h {
+        background-color: #fff;
+        border: 1px solid #e8e8e8;
+        padding: 5px 20px 5px 10px;
+        margin-bottom: 20px !important;
+    }
+
+        #fil-h h1 {
+            font-size: 20px;
+            line-height: 25px;
+            padding: 10px 0 15px;
+            display: inline-block;
+            float: right;
+            margin-left: 15px;
+        }
+
+        #fil-h .input {
+            margin-top: 3px;
+            position: relative;
+            width: 100%;
+            height: 40px;
+            border: 1px solid #e8e8e8;
+            border-radius: 20px;
+            -moz-border-radius: 20px;
+            -webkit-border-radius: 20px;
+            top: 5px;
+        }
+
+        #fil-h .select-ddl {
+            width: 100%;
+            background-color: #fff;
+            border: 1px solid #e8e8e8;
+            -ms-border-radius: 20px;
+            border-radius: 20px;
+            -moz-border-radius: 20px;
+            -webkit-border-radius: 20px;
+            position: relative;
+            float: left;
+            top: 5px;
+        }
+
+    .select-ddl {
+        margin-top: 4px;
+        margin-bottom: 10px;
+    }
+
+    #fil-h .select-ddl i {
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: #fff;
+        width: 30px;
+        color: #bababa;
+        font-size: 18px;
+        line-height: 38px;
+        -webkit-border-top-left-radius: 20px;
+        -webkit-border-bottom-left-radius: 20px;
+        -moz-border-radius-topleft: 20px;
+        -moz-border-radius-bottomleft: 20px;
+        border-top-left-radius: 20px;
+        border-bottom-left-radius: 20px;
+    }
+
+    #fil-h .select-ddl {
+        width: 100%;
+        background-color: #fff;
+        border: 1px solid #e8e8e8;
+        -ms-border-radius: 20px;
+        border-radius: 20px;
+        -moz-border-radius: 20px;
+        -webkit-border-radius: 20px;
+        position: relative;
+        float: left;
+        top: 5px;
+    }
+
+        #fil-h .select-ddl select {
+            width: 100%;
+            padding: 2px 15px 2px 30px;
+            font-size: 14px;
+            height: 38px;
+            line-height: 38px;
+            border: 0;
+            -ms-border-radius: 20px;
+            -moz-border-radius: 20px;
+            -webkit-border-radius: 20px;
+            border-radius: 20px;
+        }
+</style>
+<style>
+    .whithoutBorderColor:focus {
+        -webkit-box-shadow: none !important;
+        box-shadow: none !important;
+        border-color: none !important;
+    }
+
+    .iconSearch {
+        background: url(/images/search.png) no-repeat scroll 7px 7px;
+        padding-left: 30px;
+    }
+
+    .whithoutBorderColor input:focus {
+        outline: none;
+    }
+
+    .whithoutBorderColor button {
+    }
+</style>
+<style>
+    .hovereffect:hover .divShowSeeLikeCount {
+        opacity: 1;
+        filter: alpha(opacity=100);
+        -webkit-transform: scale(1);
+        -ms-transform: scale(1);
+        background-color: #01010178;
+        display: block;
+    }
+
+    ul {
+        list-style: none !important;
+        list-style-type: none !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    .rowPosts ul li {
+        float: right;
+        width: 33%;
+        text-align: center;
+        font-size: 14px;
+        line-height: 25px;
+        color: #fff;
+        min-width: 40px;
+        font: icon
+    }
+
+    .rowPosts ul {
+        width: 90%;
+        display: table;
+        margin: 45px auto 30px;
+    }
+</style>
+<div class="row" style="border: solid 1px #d7cccc;margin-bottom: 15px;">
+
+    <div class="col-lg-12">
+        <h4 style="color: #596a64;" id="mapUrl"></h4>
+    </div>
+</div>
+<div class="row" style="border:solid 1px #ddd">
+    <div class="col-lg-12">
+        <div class="col-lg-4 col-md-4 col-xs-6">
+            <div class="col-lg-4 col-md-4 col-xs-6" style="margin-top:27px">
+                <img src="~/images/showType4.png " style="width:15px;height:15px;float:left;margin-right:10px" onclick="show('min')" />
+                <img src="~/images/Showwidth.ico " style="border-color: orange;width:15px;height:15px;float:left" onclick="show('width')" />
+            </div>
+            <div class="col-lg-4 col-md-4 col-xs-6">
+
+                <select class="form-control whithoutBorderColor" style="border-radius: 46px;margin-top: 23px;width: 94px;padding-right: 17px;-webkit-appearance: none;" onchange="sort()">
+                    <option value="1">صعودی</option>
+                    <option value="2">نزولی</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-xs-6" id="divSearch">
+            <div class="form-control whithoutBorderColor" style="height:48px;margin:18px;">
+                <input id="inpsearch" style="border:none;width:90%" type="text" name="name" onkeyup="search()" placeholder="عبارت مورد نظر" value="" />
+                <img onclick="AdvanceSearch()" title="جست و جوی بیشرفته" src="~/images/search.png" style="width:40px;left:0;position:absolute" />
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-2 col-xs-12">
+            <img src="~/images/thinking.jpg" style="height:50px;width:50px;margin-top:15px" alt="Alternate Text" />
+        </div>
+    </div>
+</div>
+<br />
+<br />
+<br />
+<link href="~/css/loading.css" rel="stylesheet" />
+<input type="hidden" id="idmenue" value="@ViewBag.idmenue" />
+<input type="hidden" id="typemenue" value="@ViewBag.type" />
+<div class="row">
+    <div class="col-lg-9 col-md-8 col-sm-12 col-xs-12" id="divPooost">
+        <div class="row rowPosts" >
+            @foreach (var item in Model)
+            {
+                foreach (var post in item._Posts.Where(a => a.isShow).ToList())
+                {
+                    <div class="col-lg-4 col-md-6 col-sm-6 col-xs-6 term-box divPosts" id="div@(post.ID_P)" style="margin-bottom:35px">
+                        <div class="hovereffect" onMouseOver="chengeDisplayover('@(post.ID_P)')" onMouseOut="chengeDisplayoverout('@(post.ID_P)')">
+                            <img class="img-responsive imagepost" src="@post._Images.FirstOrDefault().Path_Img" alt="" style="width:100%;height:200px">
+                            <div class="overlay">
+                                <h2 id="@(post.ID_P)" class="titlePost">@(post.Title.Split('/')[Lan] )</h2>
+                                <div style="display:none" id="divShowSeeLikeCount@(post.ID_P)" class="titlePost divShowSeeLikeCount">
+                                    <ul>
+                                        <li>
+                                            &#9825;@(post.like.Count() )
+                                        </li>
+                                        <li>
+                                            &#128065; @post.Seen
+                                        </li>
+                                        <li>&#128172; @post.comment.Where(a => a.Accept).Count()
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="divtitlePost" style="border-right:solid 1px #ddd;border-bottom:solid 1px #ddd;border-left:solid 1px #ddd;padding-right:10px;padding-left:3px; padding-top:200PX">
+                            <h2 title="@post.Title.Split('/')[Lan]" style="color:#808080;font-size:20px">@(post.Title.Split('/')[Lan].Length > 26 ? post.Title.Split('/')[Lan].Substring(0, 24) + "..." : post.Title.Split('/')[Lan] )</h2>
+                        </div>
+                        <div class="col-lg-12 " style="border-right:solid 1px #ddd;border-bottom:solid 1px #ddd;border-left:solid 1px #ddd;padding-top:20PX;padding-bottom:15px">
+                            <div class="col-lg-6" style="text-align:left">
+                                @{
+                                    string title1 = item.GrandFather != null ? item.GrandFather.Name.Split('/')[Lan] + ">" : "";
+                                    string title2 = item.Father != null ? item.Father.Name.Split('/')[Lan] + ">" : "";
+                                    string title3 = item != null ? item.Name.Split('/')[Lan] + ">" : "";
+                                }
+                                @if (ViewBag.ispost == true)
+                                {
+                                    if (Lan == 0)
+                                    {
+                                        <a href="/post?id=@(post.ID_P)&&title=@(title1 + title2 + title3 + post.Title.Split('/')[Lan])" class=" btnBoy">بیشتر </a>
+                                    }
+                                    else
+                                    {
+                                        <a href="/post?id=@(post.ID_P)&&title=@(title1 + title2 + title3 + post.Title.Split('/')[Lan])" class=" btnBoy">More </a>
+
+                                    }
+                                }
+                                else
+                                {
+                                    <a href="/post?id=@(post.ID_P)&&title=@(title1 + title2 + title3 + post.Title.Split('/')[Lan]+"_")" class=" btnBoy">بیشتر </a>
+
+                                }
+                            </div>
+                            <div class="col-lg-6" style="text-align: right;margin-top: 6px;">
+                                @if (Lan == 0)
+                                {
+                                    <label style="font-size: 10px;color: #a39999;">@(dc.GermanToPersian(post.Date))</label>
+
+                                }
+                                else
+                                {
+                                    <label style="font-size: 10px;color: #a39999;">@(post.Date.ToShortDateString())</label>
+
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+        <div style="text-align:left" class="row">
+            <div class="col-lg-12">
+                <div class="col-lg-6">
+
+                    <div>
+
+                        @for (int i = 0; i < (int)Math.Ceiling((double)ViewBag.count / ViewBag.pagesize); i++)
+                        {
+                            <a id="btnPagination@(i)" onclick="ChangePage('@i')" page="@i" class="btnPages btn btn-@(ViewBag.page == i ? "primary" : "default")">
+                                @(i + 1)
+                            </a>
+                        }
+                    </div>
+                </div>
+                <div class="col-lg-6">
+
+                    <div style="float: left;display:none" id="divLoading" class="loader"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+    <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+        <div class="row">
+            <div class="col-lg-12" style="min-height:450px; border:solid 1px #e8e8e8;padding:15px">
+                @if (Lan == 0)
+                {
+                    <h4>جایگاه تبلیغات</h4>
+                }
+                else
+                {
+                    <h4>Advertisement</h4>
+                }
+                <hr />
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+            function AdvanceSearch() {
+                page = $("#btnPagination").attr('page');
+
+                    jQuery.post('/Posts/Paging', { id: $("#idmenue").val(), type: $("#typemenue").val(), page: page, pagesize:@ViewBag.pagesize , input: $("#inpsearch").val()},
+            function (value) {
+               $("#divPooost").html(value);
+       })
+            }
+            function ChangePage(page) {
+                $("#divLoading").css('display','')
+                $(".btnPages").removeClass('btn-primary')
+                $(".btnPages").addClass('btn-default')
+                $("#btnPagination" + page).css('disabled', '')
+                $("#btnPagination" + page).removeClass('btn-default')
+                $("#btnPagination" + page).addClass('btn-primary')
+               jQuery.post('/Posts/Paging', { id: $("#idmenue").val(), type: $("#typemenue").val() , page : page , pagesize:@ViewBag.pagesize},
+                   function (value) {
+                       $("#divPooost").html(value);
+                   }).done(function () {
+                       $("#divLoading").css('display', 'none')
+                   })
+            }
+    @*$('div').on('click', '#btnPagination', function () {
+        page = $(this).attr('page');
+        $(btnPagination).removeClass('btn-primary')
+        $(btnPagination).css('disabled','')
+        $(btnPagination).addClass('btn-default')
+        $(this).addClass('btn-primary')
+        jQuery.post('/Posts/Paging', { id: $("#idmenue").val(), type: $("#typemenue").val() , page : page , pagesize:@ViewBag.pagesize},
+            function (value) {
+               $("#divPooost").html(value);
+       })
+    })*@
+</script>
+
+<script>
+    $(function () {
+        var map = findGetParameter("title").split('<');
+        
+        var maper = " ";
+        for (var i = map.length - 1; i >= 0; i--) {
+            if (i == 0) {
+                maper += map[i];
+            } else {
+                maper += map[i] + " / "
+
+            }
+        }
+        $("#mapUrl").html(maper)
+    })
+    function findGetParameter(parameterName) {
+        var result = null,
+            tmp = [];
+        location.search
+            .substr(1)
+            .split("&")
+            .forEach(function (item) {
+                tmp = item.split("=");
+                if (tmp[0] === parameterName) result = decodeURIComponent(tmp[1]);
+            });
+        return result;
+    }
+    function search() {
+        var value = $("#inpsearch").val();
+        var po = document.getElementsByClassName("titlePost")
+        for (var i = 0; i < po.length; i++) {
+            if (po[i].innerText.includes(value)) {
+                $("#div" + po[i].id).css("display", "");
+            } else {
+                $("#div" + po[i].id).hide();
+            }
+        }
+    }
+    function show(type) {
+        var po = document.getElementsByClassName("divPosts")
+        for (var i = 0; i < po.length; i++) {
+
+            if (type == "min") {
+                $(".divPosts").css("width", "");
+                $(".imagepost").css("height", "200px");
+                $(".divtitlePost").css("padding-top", "200px");
+
+            } else {
+                $(".divPosts").css("width", "100%");
+                $(".imagepost").css("height", "600px");
+                $(".divtitlePost").css("padding-top", "400px");
+
+            }
+        }
+    }
+    function sort() {
+        var po = document.getElementsByClassName("divPosts")
+        var ids = [];
+        for (var i = 0; i < po.length; i++) {
+            ids.push(po[i].id)
+        }
+        ids = ids.reverse();
+        for (var i = 0; i < ids.length; i++) {
+            $(".rowPosts").append(document.getElementById(ids[i]))
+        }
+    }
+</script>
+<script>
+    function chengeDisplayover(id) {
+        $("#divShowSeeLikeCount" + id).css('display', '');
+    }
+    function chengeDisplayoverout(id) {
+        $("#divShowSeeLikeCount" + id).css('display', 'none');
+    }
+</script>

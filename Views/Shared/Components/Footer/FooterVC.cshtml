@@ -1,0 +1,160 @@
+﻿@model List<_Menue>
+@{
+    int Lan = CurrentSetLanguage.Lan;
+}
+
+<style>
+    .footer-site ul > li {
+        color: rosybrown;
+        font-size: 19px;
+        padding: 10px;
+        list-style-type: none;
+        cursor: pointer;
+    }
+
+        .footer-site ul > li:hover {
+            font-size: 25px;
+            padding: 10px;
+        }
+</style>
+
+<div>
+
+    <div class="container-fluid">
+        <div class="row footer-site" style="background-color:#1c1c1c;padding:70px 0 40px">
+            <div class="col-md-12" style="text-align:right;padding-right:150px">
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="col-md-6">
+                                <h4 style="color:white">
+                                    @if (User.Identity.Name != null)
+                                    {
+                                        @User.Identity.Name
+                                    }
+                                    else
+                                    {
+                                        string a = (Lan == 0?"ورود به سایت":"Login");
+                                       <span>@a</span>
+                                    }
+                                </h4>
+                                <hr />
+                                <form id="LoginFormFooter" action="/api/AccountApi/Login" method="post">
+                                    <h3 id="resultLogin"></h3>
+                                    <div class="modal-body mx-3">
+                                        <div class="md-form mb-5">
+                                            <i class="fas fa-envelope prefix grey-text"></i>
+                                            <input type="email" id="FooterloEmail_username" placeholder="ایمیل" class="form-control">
+                                        </div>
+
+                                        <div class="md-form mb-4">
+                                            <i class="fas fa-lock prefix grey-text"></i>
+                                            <input type="password" id="FooterloPass" placeholder="رمز عبور" class="form-control validate">
+                                        </div>
+
+                                    </div>
+                                    @if (User.Identity.Name == null)
+                                    {
+                                        @if (Lan == 0)
+                                        {
+                                            <button class="btn btn-default" type="submit">ورود</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-default" type="submit">Login</button>
+                                        }
+                                    }
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    @if (Lan == 0)
+                    {
+                        <h3 style="color:white">دسترسی سریع</h3>
+                    }
+                    else
+                    {
+                        <h3 style="color:white">Fast speed</h3>
+                    }
+                    <hr />
+
+                    <ul>
+                        @foreach (var GPMenue in Model)
+                        {
+                            string url = "/" + GPMenue.subjectCategories.Controller + "/" +
+GPMenue.subjectCategories.Action + "/?" +
+GPMenue.subjectCategories.Parametr1 + "=" + GPMenue.ID_Me + "&&" +
+GPMenue.subjectCategories.Parametr2 + "=" + (int)TypeMenue.سر_منو +
+"&&" + GPMenue.subjectCategories.Parametr3 + "=" + GPMenue.Name.Split('/')[Lan];
+
+                <li><a href="@url"> @GPMenue.Name.Split('/')[Lan] </a></li>
+            }
+                    </ul>
+                </div>
+
+            </div>
+            <div class="col-md-12">
+                <div class="col-md-2"></div>
+                <div class="col-md-8" >
+                    <hr />
+                    <div class="rounded-social-buttons" style="text-align:center !important">
+                        <a class="social-button facebook" href="https://www.facebook.com/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a class="social-button twitter" href="https://www.twitter.com/" target="_blank"><i class="fab fa-twitter"></i></a>
+                        <a class="social-button linkedin" href="https://www.linkedin.com/" target="_blank"><i class="fab fa-linkedin"></i></a>
+                        <a class="social-button youtube" href="https://www.youtube.com/" target="_blank"><i class="fab fa-youtube"></i></a>
+                        <a class="social-button instagram" href="https://www.instagram.com/" target="_blank"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2"></div>
+            </div>
+        </div>
+        <div class="row">
+
+            <div class="col-md-12" style="background-color:#151515;color:#9b9191;text-align:center">
+                <h4>تمام حقوق این سایت مربوط به .... است</h4>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $("#LoginFormFooter").submit(function (event) {
+        event.preventDefault();
+
+        var datas = {
+            'Email_username': $("#FooterloEmail_username").val(),
+            'Pass': $("#FooterloPass").val()
+        }
+        $.ajax({
+            url: "/api/AccountApi/Login",
+            type: "post",
+            contentType: 'application/json',
+            datatype: "JSON",
+            data: JSON.stringify(datas),
+            beforeSend: function () {
+
+            },
+            complete: function () {
+                // hide loading GIF
+            },
+            success: function (result) {
+                console.log(result)
+                if (result.status == 200) {
+                    setTimeout(function () {
+                        window.location.reload();
+                    }, 2000)
+                } else {
+                    $("#resultLogin").css('color', '#ce7e7e');
+                    $("#resultLogin").html(result.message)
+                }
+            },
+            error: function (result) {
+                $("#resultLogin").css('color', '#ce7e7e');
+                $("#resultLogin").html(result.responseJSON["message"])
+            }
+        })
+    })
+</script>
+
+

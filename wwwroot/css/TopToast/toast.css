@@ -1,0 +1,33 @@
+﻿@-webkit-keyframes mymove {
+    from {
+        right: -50px;
+    }
+
+    to {
+        right: 20px;
+    }
+}
+.mytoast {
+    min-width: 350px;
+    color: #fff;
+    text-align: right;
+    border-radius: 8px;
+    padding: 16px;
+    position: fixed;
+    z-index: 10;
+    right: 0%;
+    top: 20px;
+    height: 56px;
+    font-size: 17px;
+    animation: mymove 2s none;
+}
+
+    .mytoast img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .mytoast span {
+        margin-right: 20px;
+        font-size:20px;
+    }

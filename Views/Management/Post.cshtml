@@ -1,0 +1,290 @@
+﻿
+@{
+    ViewData["Title"] = "Post";
+    Layout = "~/Views/Shared/_LayoutManagementSite.cshtml";
+}
+@model Tuple<List<_Menue>, List<_Menue>>
+
+<link href="~/cssTextEditor/editor.css" rel="stylesheet" />
+<script src="~/cssTextEditor/editor.js"></script>
+
+<div>
+    <div id="ToastDiv"></div>
+    <div class="container-fluid" style="margin-top:20px;text-align:center!important">
+        <div class="row" style="direction:rtl">
+            <div class="col-xs-12 " style="width:100%">
+                <nav>
+                    <div class="nav nav-tabs nav-fill" id="nav-tab" role="tablist" style="width:411px">
+                        <a class="nav-item nav-link active"
+                           id="nav-Page-Step1" data-toggle="tab"
+                           href="#nav-Step1" role="tab"
+                           aria-controls="nav-Step1"
+                           aria-selected="true">مرحله اول</a>
+                        <a class="nav-item nav-link"
+                           id="nav-Page-Step2" data-toggle="tab"
+                           href="#nav-Step2" role="tab"
+                           aria-controls="nav-Step2"
+                           aria-selected="true">مرحله دوم</a>
+                        <a class="nav-item nav-link"
+                           id="nav-Page-Step3" data-toggle="tab"
+                           href="#nav-Step3" role="tab"
+                           aria-controls="nav-Step3"
+                           aria-selected="true">مرحله سوم</a>
+                    </div>
+                </nav>
+                <input type="hidden" id="typeSave" value="@ViewBag.type" />
+                <form class="form-horizontal" id="formPosts" action="/api/PostApi/Save" method="post" enctype='multipart/form-data'>
+                    <div class="tab-content py-3 px-3 px-sm-0">
+                        <!-- #region  ثبت سر منو -->
+                        <div class="tab-pane fade show active" id="nav-Step1" role="tabpanel" aria-labelledby="nav-Page-Step1">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        @if (ViewBag.type == "groups")
+                                        {
+                                            <div class="col-sm-6">
+                                                <label class="label">سر منو</label>
+                                                <select class="form-control" style="direction:rtl" name="ID_Me">
+                                                    @foreach (_Menue menue in Model.Item1.Where(a => a.GrandFather_id == null && a.Father_id == null).ToList())
+                                                    {
+                                                        <option value="@menue.ID_Me">@(menue.Name.Replace("/", " - "))</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        }
+                                        else if (ViewBag.type == "category")
+                                        {
+                                            <div class="col-sm-6">
+                                                <label class="label">سر منو</label>
+                                                <select class="form-control" style="direction:rtl" onchange="getGrandFather(this.value)">
+                                                    @foreach (_Menue menue in Model.Item1.Where(a => a.GrandFather_id == null && a.Father_id == null).ToList())
+                                                    {
+                                                        <option value="@menue.ID_Me">@(menue.Name.Replace("/", " - "))</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <label class="label">زیر منو1</label>
+                                                <select class="form-control" style="direction:rtl" name="ID_Me" id="GrandFather_id">
+                                                    @{
+                                                        int idfirst = 0;
+                                                        try
+                                                        {
+                                                            idfirst = Model.Item1.Where(a => a.GrandFather_id == null && a.Father_id == null).FirstOrDefault().ID_Me;
+                                                        }
+                                                        catch
+                                                        {
+                                                        }
+                                                    }
+                                                    @foreach (_Menue menue in Model.Item1.Where(a => a.GrandFather_id == idfirst && a.Father_id == null).ToList())
+                                                    {
+                                                        <option value="@menue.ID_Me">@(menue.Name.Replace("/", " - "))</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        }
+                                        else if (ViewBag.type == "subCategory")
+                                        {
+                                            <div class="col-sm-4">
+                                                <label class="label">سر منو</label>
+                                                <select class="form-control" style="direction:rtl" onchange="getGrandFather(this.value)">
+                                                    @foreach (_Menue menue in Model.Item1.Where(a => a.GrandFather_id == null && a.Father_id == null).ToList())
+                                                    {
+                                                        <option value="@menue.ID_Me">@(menue.Name.Replace("/", " - "))</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label class="label">زیر منو1</label>
+                                                <select class="form-control" style="direction:rtl" id="GrandFather_id" onchange="getFather(this.value)">
+                                                    @{
+                                                        int idfirst = 0;
+                                                        try
+                                                        {
+                                                            idfirst = Model.Item1.Where(a => a.GrandFather_id == null && a.Father_id == null).FirstOrDefault().ID_Me;
+                                                        }
+                                                        catch
+                                                        {
+                                                        }
+                                                    }
+                                                    @foreach (_Menue menue in Model.Item1.Where(a => a.GrandFather_id == idfirst && a.Father_id == null).ToList())
+                                                    {
+                                                        <option value="@menue.ID_Me">@(menue.Name.Replace("/", " - "))</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label class="label">زیر منو2</label>
+                                                <select class="form-control" style="direction:rtl" name="ID_Me" id="Father_id"></select>
+                                            </div>
+
+                                        }
+
+                                    </div>
+                                    @{
+                                        int count = Languages.List().Count();
+                                        int columnMd = 0;
+                                        if (count <= 2)
+                                        {
+                                            columnMd = 6;
+                                        }
+                                        else if (count == 3)
+                                        {
+                                            columnMd = 4;
+                                        }
+                                        else
+                                        {
+                                            columnMd = 3;
+                                        }
+                                    }
+                                    <div class=" row">
+                                        <input type="hidden" name="Title" id="setDataTitle" value="" />
+                                        @foreach (var item in Languages.List())
+                                        {
+                                            <div class="col-md-@(columnMd)">
+                                                <label> عنوان @item.lable</label>
+                                                <span style="color:red">*</span>
+                                                <input required type="text" id="Title@(item.fieldName)" placeholder="عنوان @item.lable" class="form-control">
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="row">
+                                        <input type="hidden" name="Description" id="setDataDescription" value="" />
+                                        @foreach (var item in Languages.List())
+                                        {
+                                            <div class="col-md-@(columnMd)">
+                                                <label> توضیحات @item.lable</label>
+                                                <textarea id="Description@(item.fieldName)" rows="5" cols="50" placeholder="توضیحات @item.lable" class="form-control"></textarea>
+                                            </div>
+                                        }
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                        <!-- #endregion-->
+                        <!-- #region  ثبت زیر منو1 -->
+                        <div class="tab-pane fade" id="nav-Step2" role="tabpanel" aria-labelledby="nav-Page-Step2">
+                            <div class="col-xs-12">
+                                <input type="hidden" name="Body" id="setDataBody" value="" />
+                                @{string lan = "";}
+                                @foreach (var item in Languages.List())
+                                {
+                                    lan += item.fieldName + "/";
+                                    <span>متن @item.lable</span>
+                                    <div id="txtEditor@(item.fieldName)"></div>
+                                }
+                                <input type="hidden" id="AllLangues" value="@lan" />
+
+                            </div>
+                        </div>
+                        <!-- #endregion-->
+                        <div class="tab-pane fade" id="nav-Step3" role="tabpanel" aria-labelledby="nav-Page-Step3">
+                            <div class="row">
+                                <div>
+                                    <span style="color:red">*</span>
+                                    تصاویر
+                                </div>
+                                <input required type="file" id="gallery-photo-add" name="filefield" multiple="multiple" accept="image/*">
+                            </div>
+
+                            @*<img src="#" width="100" height="100" class="img-responsive " alt="your image" />*@
+                            <div class="row">
+                                <div class="gallery" style="text-align:right"></div>
+                            </div>
+                            <div class="row" style="margin-top:50px">
+                                فایل
+                                <input type="file" name="pdfFile" accept=".pdf">
+                            </div>
+                            @*,.pdf*@
+                            <div class="form-group row" style="margin-top:50px">
+                                <div class="col-sm-12 ">
+                                    <button type="reset" class="btn btn-secondary">Cancel</button>
+                                    <button type="submit" class="btn btn-primary" style="min-width:110px"> save</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div>
+    <div class="container-fluid" style="margin-top:20px;text-align:center!important">
+        <div class="row" style="direction:rtl">
+            <div class="col-xs-12 " style="width:100%">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-close">
+                            <div class="dropdown">
+                                <button type="button" id="closeCard3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="dropdown-toggle"><i class="fa fa-ellipsis-v"></i></button>
+                                <div aria-labelledby="closeCard3" class="dropdown-menu dropdown-menu-right has-shadow"><a href="#" class="dropdown-item remove"> <i class="fa fa-times"></i>Close</a><a href="#" class="dropdown-item edit"> <i class="fa fa-gear"></i>Edit</a></div>
+                            </div>
+                        </div>
+                        <div class="card-header align-items-center">
+                            <h3 class="h4" style="margin-right:20px">  </h3>
+                        </div>
+                        <div class="card-body" dir="rtl">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            @foreach (var item in Languages.List())
+                                            {
+                                                <th>@item.lable</th>
+                                            }
+                                            <th>کامنت ها</th>
+                                            <th>وضعیت</th>
+                                            <th>ویرایش</th>
+                                            <th>حذف</th>
+                                        </tr>
+                                    </thead>
+                                    @{int counter = 1;}
+                                    <tbody>
+                                        @{
+                                            int Lan = CurrentSetLanguage.Lan;
+                                        }
+
+                                        @foreach (var item in Model.Item2.ToList())
+                                        {
+                                            foreach (var item2 in item._Posts)
+                                            {
+                                        <tr>
+
+                                            <td>@(counter++)</td>
+                                            @foreach (var language in Languages.List())
+                                            {
+                                                <td>@(item2.Title.Split('/')[language.index])</td>
+                                            }
+                                            <td><button class="btn btn-success btn-sm" onclick="window.location.href='/Management/Comments?postId=@(item2.ID_P)'">کامنت ها</button></td>
+                                            @if (item2.isShow)
+                                            {
+                                                <td><button class="btn btn-block btn-danger" onclick="UpdateStatus(@item2.ID_P)">غیرفعال</button></td>
+                                            }
+                                            else
+                                            {
+                                                <td><button class="btn btn-secondary btn-block" onclick="UpdateStatus(@item2.ID_P)">فعال</button></td>
+                                            }
+
+                                            <td><button class="btn btn-success btn-sm" onclick="Update(@item2.ID_P)">ویرایش</button></td>
+                                            <td><button class="btn btn-warning btn-sm" onclick="DeleteItem(@item2.ID_P)">حذف</button></td>
+
+                                        </tr>
+                                            }
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/Services/TopToast/MyToast.js"></script>
+<script src="~/Services/postService.js"></script>

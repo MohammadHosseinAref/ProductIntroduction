@@ -1,0 +1,573 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model Tuple<_Posts, List<_Comments>>
+@{
+    int Lan = CurrentSetLanguage.Lan;
+    DateConvert dc = new DateConvert();
+}
+<style>
+    input, textarea:focus {
+        -webkit-box-shadow: none !important;
+        box-shadow: none !important;
+        border-color: none !important;
+    }
+</style>
+<div id="ToastDiv"></div>
+<div class="row" style="border: solid 1px #d7cccc;margin-bottom: 15px;">
+
+    <div class="col-lg-12">
+        <h4 style="color: #596a64;" id="mapUrl"></h4>
+    </div>
+</div>
+
+<section>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="col-lg-8">
+
+            </div>
+        </div>
+    </div>
+    <div class="row" style="margin-top:60px">
+        <div class="col-lg-12">
+            <div class="col-lg-8">
+                <div id="divZoomImage" hidden style="margin:-21px;height: 60%;width: 100%;opacity: 1;position:absolute;border-radius:20px">
+                </div>
+                <div style="border: solid 1px #d1cbcb54;padding:20px;border-radius: 27px;">
+                    <div>
+                        <img src="@Model.Item1._Images.FirstOrDefault().Path_Img" alt="@Model.Item1.Title" class="img-responsive" style="width:100%" />
+                        <div class="col-lg-12" style="text-align:left;">
+                            <input type="hidden" id="isLiked" value='@((Convert.ToString(ViewBag.isLike)))' />
+                            <input type="hidden" id="userId" value="@ViewBag.userId" />
+                            <a onclick="btnLike('@Model.Item1.ID_P')">
+                                <span id="counterLike" style="color:black">@(Model.Item1.like.Count())</span>
+                                <div style="display:unset" id="divLike">
+                                    @if (User.Identity.Name != null)
+                                    {
+
+                                        if (ViewBag.isLike)
+                                        {
+                                            <span style="font-size:30px;color:red;cursor: pointer;" class="glyphicon">&hearts;</span>
+                                        }
+                                        else
+                                        {
+                                            <span style="font-size:30px;color:red;cursor: pointer;" class="glyphicon">&#9825;</span>
+
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        <span style="font-size:30px;color:red;cursor: pointer;" class="glyphicon">&#9825;</span>
+                                    }
+
+
+                                </div>
+
+                            </a>
+
+                        </div>
+                    </div>
+                    <div>
+                        <h1>@Model.Item1.Title.Split('/')[Lan]</h1>
+                    </div>
+                    <div>
+                        @Html.Raw(Model.Item1.FilePath)
+                    </div>
+                    @if (Model.Item1.FilePath != null)
+                    {
+                        <div class="row">
+                            <a href="@Model.Item1.FilePath" download>download</a>
+                        </div>
+                    }
+                </div>
+
+                <div class="row">
+                    <br />
+                    <div class="col-lg-12" style="border:solid 2px #b88686;border-radius:15px;margin-top:20px;padding:25px">
+                        @if (Lan == 0)
+                        {
+
+                            <h4>نظران</h4>
+                        }
+                        else
+                        {
+                            <h4>Comment</h4>
+
+                        }
+                        @foreach (var item in Model.Item2.Where(a => a.Answer_id == null).ToList())
+                        {
+
+                            <div class="row" style="margin-top:25px; border:solid 1px #ddd;background-color:#ede6f30d;padding:15px;border-radius:10px">
+                                <div class="col-lg-12" style="display:flex;">
+                                    <div class="col-lg-1" style="padding:0px;margin:0px">
+                                        <img class="img-circle img-responsive" src="~/images/userComment.png" />
+                                    </div>
+                                    <div class="col-lg-11" style="padding:0px;margin:0px;float:right !important;text-align:right">
+                                        <h5>@item.User.UserName</h5>
+                                        <h6 style="color:gray">@dc.GermanToPersian(item.Date_Co)</h6>
+                                        <hr />
+                                        <h5 style="margin-right: 27px;">@item.Text_Co</h5>
+                                        @if (User.Identity.Name != null)
+                                        {
+
+                                            <span onclick="ToggleDivform('@item.ID_Co')" style="cursor: pointer;display: inline-block;padding: 0 .5em;color: #baacac;font-size: .9em;line-height: 2;border: 1px solid #b09b9b;border-radius: .25em;">پاسخ</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="col-lg-12" hidden id="divAnswer@(item.ID_Co)">
+                                    <form action="/api/CommentApi/Save" method="post" class="FrmCommentPost">
+                                        <input type="hidden" name="whichWrite" value="@((int)TypeWriteComment.کاربر)" />
+                                        <input type="hidden" name="Answer_id" value="@item.ID_Co" />
+                                        <input type="hidden" name="ID_P" value="@Model.Item1.ID_P" />
+                                        <div class="row" style="padding:15px">
+                                            <div class="col-lg-12">
+                                                <div class="col-lg-12">
+                                                    <textarea class="form-control" name="Text_Co" placeholder="متن مورد نظر"></textarea>
+                                                </div>
+                                                <div class="col-lg-12" style="padding:15px">
+                                                    <button class="btn btn-success btn-sm small" type="submit">ثبت</button>
+                                                    <button class="btn btn-danger btn-sm small">لغو</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+
+                                </div>
+
+                                @foreach (var item2 in item.Asnwers)
+                                {
+                                    <div class="col-lg-12" style="border-top:solid 1px #dddddd;margin-top:10px;padding-top:10px;text-align:left">
+                                        <div class="col-lg-1" style="padding:0px;margin:0px">
+                                            <img class="img-circle img-responsive" src="~/images/userComment.png" />
+                                        </div>
+                                        <div class="col-lg-11" style="padding-left:12px;margin:0px">
+                                            <h5>@item2.User.UserName</h5><span>@(item2.whichWrite == (int)TypeWriteComment.کاربر ? "کاربر" : "مدیر سایت")</span>
+                                            <h6 style="color:gray">@dc.GermanToPersian(item2.Date_Co)</h6>
+                                            <hr />
+                                            <h5 style="margin-right: 27px;">@item2.Text_Co</h5>
+                                        </div>
+                                    </div>
+
+                                }
+                            </div>
+                        }
+                        <hr />
+                        @if (User.Identity.Name != null)
+                        {
+                            <div class="col-lg-12" id="" style="background-color: #efefef61;border-radius: 62px;border: solid 1px #848484;">
+                                @if (Lan == 0)
+                                {
+                                    <h3>دیدگاه شما </h3>
+                                }
+                                else
+                                {
+                                    <h3>your Comment</h3>
+
+                                }
+                                <form action="/api/CommentApi/Save" method="post" class="form-group FrmCommentPost">
+                                    <input type="hidden" name="whichWrite" value="@((int)TypeWriteComment.کاربر)" />
+                                    <input type="hidden" name="Answer_id" value="null" />
+                                    <input type="hidden" name="ID_P" value="@Model.Item1.ID_P" />
+                                    <div class="row" style="padding:15px">
+                                        <div class="col-lg-12">
+                                            <div class="col-lg-12">
+                                                <textarea class="form-control" name="Text_Co" placeholder="متن مورد نظر"></textarea>
+                                            </div>
+                                            <div class="col-lg-12" style="padding:15px">
+                                                <button class="btn btn-success btn-sm small" type="submit">ثبت</button>
+                                                <button class="btn btn-danger btn-sm small">لغو</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-md-4" style="border: solid 1px #d1cbcb54;padding:20px;border-radius: 27px;margin-left: 41px;margin-top: 5px;width: 331px;">
+                <div>
+                    <img id="firstImage" onmouseover="chengeDisplayover()" onmouseout="chengeDisplayoverout()" src="@Model.Item1._Images.FirstOrDefault().Path_Img" alt="@Model.Item1.Title" class="img-responsive" style="height:270px" />
+                </div>
+                <div class="row" style="margin-top:20px">
+                    <div class="col-lg-12">
+                        @foreach (var item in Model.Item1._Images.Skip(1))
+                        {
+                            <div class="col-lg-4">
+                                <img id="img@(item.ID_Img)" src="@item.Path_Img" class="img-responsive lstImages" style="height:80px" />
+                            </div>
+                        }
+                    </div>
+                    <div class="col-lg-12">
+                        <h4 style="line-height: 2;text-align: justify;color: #505151;">@Model.Item1.Description.Split('/')[Lan]</h4>
+                        <h5>تاریخ انتشار: @(dc.GermanToPersian(Model.Item1.Date))</h5>
+                    </div>
+                </div>
+                <hr />
+                @*                @(await Component.InvokeAsync("MoreClick"))*@
+
+            </div>
+
+        </div>
+        <br />
+        <hr />
+    </div>
+    <script>
+        $(".FrmCommentPost").submit(function (event) {
+            event.preventDefault();
+            $.ajax({
+                url: $(this).attr("action"),
+                type: $(this).attr("method"),
+                datatype: "JSON",
+                data: new FormData(this),
+                processData: false,
+                contentType: false,
+                beforeSend: function () {
+                },
+                complete: function () {
+                    // hide loading GIF
+                },
+                success: function (result) {
+                    if (result.status == 200 && result.message == true) {
+                        window.location.reload();
+                    } else {
+                        fu_MyToast("warning", result.message);
+                    }
+                }
+            })
+        })
+
+    </script>
+    <script>
+        function ToggleDivform(id) {
+            $("#divAnswer" + id).slideToggle();
+
+        }
+
+    </script>
+    <style>
+
+        .img-zoom-container {
+            position: relative;
+        }
+
+        .img-zoom-lens {
+            position: absolute;
+            border: 1px solid #d4d4d4;
+            /*set the size of the lens:*/
+            width: 40px;
+            height: 40px;
+        }
+
+        .img-zoom-result {
+            border: 1px solid #d4d4d4;
+            /*set the size of the result div:*/
+            width: 300px;
+            height: 300px;
+        }
+    </style>
+
+    <style>
+        .hovereffect {
+            width: 100%;
+            height: 100%;
+            float: left;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+            cursor: default;
+        }
+
+            .hovereffect .overlay {
+                width: 100%;
+                height: 100%;
+                position: absolute;
+                overflow: hidden;
+                top: 0;
+                left: 0;
+            }
+
+            .hovereffect img {
+                display: block;
+                position: relative;
+                -webkit-transition: all 0.4s ease-in;
+                transition: all 0.4s ease-in;
+            }
+
+            .hovereffect:hover img {
+                filter: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg"><filter id="filter"><feColorMatrix type="matrix" color-interpolation-filters="sRGB" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0" /><feGaussianBlur stdDeviation="3" /></filter></svg>#filter');
+                filter: grayscale(1) blur(3px);
+                -webkit-filter: grayscale(1) blur(3px);
+                -webkit-transform: scale(1.2);
+                -ms-transform: scale(1.2);
+                transform: scale(1.2);
+            }
+
+            .hovereffect h2 {
+                text-transform: uppercase;
+                text-align: center;
+                position: relative;
+                font-size: 17px;
+                padding: 10px;
+                background: rgba(0, 0, 0, 0.6);
+            }
+
+            .hovereffect a.info {
+                display: inline-block;
+                text-decoration: none;
+                padding: 7px 14px;
+                border: 1px solid #fff;
+                margin: 50px 0 0 0;
+                background-color: transparent;
+            }
+
+                .hovereffect a.info:hover {
+                    box-shadow: 0 0 5px #fff;
+                }
+
+            .hovereffect a.info, .hovereffect h2 {
+                -webkit-transform: scale(0.7);
+                -ms-transform: scale(0.7);
+                transform: scale(0.7);
+                -webkit-transition: all 0.4s ease-in;
+                transition: all 0.4s ease-in;
+                opacity: 0;
+                filter: alpha(opacity=0);
+                color: #fff;
+                text-transform: uppercase;
+            }
+
+            .hovereffect:hover a.info, .hovereffect:hover h2 {
+                opacity: 1;
+                filter: alpha(opacity=100);
+                -webkit-transform: scale(1);
+                -ms-transform: scale(1);
+                transform: scale(1);
+            }
+    </style>
+    <style>
+        .btnBoy {
+            cursor: pointer;
+            line-height: 28px;
+            font-size: 14px;
+            padding: 2px 18px;
+            background-color: #1bc0f8;
+            color: #fff;
+            border-radius: 20px;
+            -moz-border-radius: 20px;
+            -webkit-border-radius: 20px;
+            margin: 0;
+        }
+    </style>
+    <style>
+    </style>
+    <hr />
+    <div class="col-lg-12" style="
+    border: solid 1px #ddd4e5;
+    border-radius: 15px;
+    padding: 15px;
+">
+        @if (Lan == 0)
+        {
+            <span>پست های موبوطه</span>
+        }
+        else
+        {
+            <span>More Postas</span>
+        }
+        <div class="row rowPosts">
+            <div>
+            </div>
+            @foreach (var item in ViewBag.SeemPost as List<_Menue>)
+            {
+                foreach (var post in item._Posts.Where(a => a.isShow && a.ID_P != Model.Item1.ID_P).ToList())
+                {
+                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-6 term-box divPosts" id="div@(post.ID_P)" style="margin-bottom:35px">
+                        <div class="hovereffect" onMouseOver="chengeDisplayover('@(post.ID_P)')" onMouseOut="chengeDisplayoverout('@(post.ID_P)')">
+                            <img class="img-responsive imagepost" src="@post._Images.FirstOrDefault().Path_Img" alt="" style="width:100%;height:200px">
+                            <div class="overlay">
+                                <h2 id="@(post.ID_P)" class="titlePost">@(post.Title.Split('/')[Lan] )</h2>
+                            </div>
+                        </div>
+                        <div class="divtitlePost" style="border-right:solid 1px #ddd;border-bottom:solid 1px #ddd;border-left:solid 1px #ddd;padding-right:10px;padding-left:3px; padding-top:200PX">
+                            <h2 title="@post.Title.Split('/')[Lan]" style="color:#808080;font-size:20px">@(post.Title.Split('/')[Lan].Length > 20 ? post.Title.Split('/')[Lan].Substring(0, 20) + "..." : post.Title.Split('/')[Lan] )</h2>
+                        </div>
+                        <div class="col-lg-12 " style="border-right:solid 1px #ddd;border-bottom:solid 1px #ddd;border-left:solid 1px #ddd;padding-top:20PX;padding-bottom:15px">
+                            <div class="col-lg-6">
+                                @if (!post.menue.isShowMenue)
+                                {
+                                    <a href="/post?id=@(post.ID_P)&&title=@(post.Title.Split('/')[Lan]+"_")" class=" btnBoy">بیشتر </a>
+                                }
+                                else
+                                {
+                                    <a href="/post?id=@(post.ID_P)&&title=@(post.Title.Split('/')[Lan])" class=" btnBoy">بیشتر </a>
+                                }
+                            </div>
+                            <div class="col-lg-6" style="text-align: right;margin-top: 6px;">
+                                @if (Lan == 0)
+                                {
+                                    <label style="font-size: 10px;color: #a39999;">@(dc.GermanToPersian(post.Date))</label>
+
+                                }
+                                else
+                                {
+                                    <label style="font-size: 10px;color: #a39999;">@(post.Date.ToShortDateString())</label>
+
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+<script>
+    function btnLike(id_post) {
+        var userId = $("#userId").val();
+        if (userId.length < 2) {
+            return;
+        }
+        var isLiked = $("#isLiked").val();
+        $.ajax({
+            type: "GET",
+            contentType: "application/json; charset=utf-8",
+            url: "/api/LikeApi/Change?id_post=" + id_post + "&&userId=" + userId + "&&isLike=" + isLiked,
+            datatype: "json",
+            success: function (result) {
+                if (result.status == 200 && result.message == true) {
+                    if (isLiked === "True") {
+                        isLiked = "False";
+                    } else {
+                        isLiked = "True";
+                    }
+                    $("#isLiked").val(isLiked)
+
+                    $("#divLike").html(returnSpan());
+                }
+            },
+        })
+
+    }
+    function returnSpan() {
+        var type = $("#isLiked").val()
+        var counter = parseInt($("#counterLike").html());
+        var html = "";
+        if (type === "True") {
+            counter += 1;
+            html = `<span style="font-size:30px;color:red;cursor: pointer;" class="glyphicon">&hearts;</span>`
+        } else {
+            counter -= 1;
+            html = `<span style="font-size:30px;color:red;cursor: pointer;" class="glyphicon">&#9825;</span>`;
+        }
+        $("#counterLike").html(counter)
+        return html;
+    }
+
+    function chengeDisplayover() {
+        $("#divZoomImage").show()
+        imageZoom("firstImage", "divZoomImage");
+    }
+    function chengeDisplayoverout() {
+        $("#divZoomImage").hide()
+
+    }
+    function imageZoom(imgID, resultID) {
+        var img, lens, result, cx, cy;
+        img = document.getElementById(imgID);
+        result = document.getElementById(resultID);
+        /*create lens:*/
+        lens = document.createElement("DIV");
+        lens.setAttribute("class", "img-zoom-lens");
+        /*insert lens:*/
+        img.parentElement.insertBefore(lens, img);
+        /*calculate the ratio between result DIV and lens:*/
+        cx = result.offsetWidth / lens.offsetWidth;
+        cy = result.offsetHeight / lens.offsetHeight;
+        /*set background properties for the result DIV:*/
+        result.style.backgroundImage = "url('" + img.src + "')";
+        result.style.backgroundSize = (img.width * cx) + "px " + (img.height * cy) + "px";
+        /*execute a function when someone moves the cursor over the image, or the lens:*/
+        lens.addEventListener("mousemove", moveLens);
+        img.addEventListener("mousemove", moveLens);
+        /*and also for touch screens:*/
+        lens.addEventListener("touchmove", moveLens);
+        img.addEventListener("touchmove", moveLens);
+        function moveLens(e) {
+            var pos, x, y;
+            /*prevent any other actions that may occur when moving over the image:*/
+            e.preventDefault();
+            /*get the cursor's x and y positions:*/
+            pos = getCursorPos(e);
+            /*calculate the position of the lens:*/
+            x = pos.x - (lens.offsetWidth / 2);
+            y = pos.y - (lens.offsetHeight / 2);
+            /*prevent the lens from being positioned outside the image:*/
+            if (x > img.width - lens.offsetWidth) { x = img.width - lens.offsetWidth; }
+            if (x < 0) { x = 0; }
+            if (y > img.height - lens.offsetHeight) { y = img.height - lens.offsetHeight; }
+            if (y < 0) { y = 0; }
+            /*set the position of the lens:*/
+            lens.style.left = x + "px";
+            lens.style.top = y + "px";
+            /*display what the lens "sees":*/
+            result.style.backgroundPosition = "-" + (x * cx) + "px -" + (y * cy) + "px";
+        }
+        function getCursorPos(e) {
+            var a, x = 0, y = 0;
+            e = e || window.event;
+            /*get the x and y positions of the image:*/
+            a = img.getBoundingClientRect();
+            /*calculate the cursor's x and y coordinates, relative to the image:*/
+            x = e.pageX - a.left;
+            y = e.pageY - a.top;
+            /*consider any page scrolling:*/
+            x = x - window.pageXOffset;
+            y = y - window.pageYOffset;
+            return { x: x, y: y };
+        }
+    }
+    $('.lstImages').on({
+        'click': function () {
+            var src = $('#firstImage').attr('src');
+            $('#firstImage').attr('src', $(this).attr('src'));
+            $(this).attr('src', src);
+        }
+    });
+    $(function () {
+        var title = findGetParameter("title");
+        if (title.includes("_")) {
+            title = title.replace("_", "");
+        }
+        var map = title.split('>');
+        var maper = " ";
+        for (var i = 0; i <= map.length - 1; i++) {
+            if (i == map.length - 1) {
+                maper += map[i];
+            } else {
+                maper += map[i] + " / "
+
+            }
+        }
+        $("#mapUrl").html(maper)
+    })
+    function findGetParameter(parameterName) {
+        var result = null,
+            tmp = [];
+        location.search
+            .substr(1)
+            .split("&")
+            .forEach(function (item) {
+                tmp = item.split("=");
+                if (tmp[0] === parameterName) result = decodeURIComponent(tmp[1]);
+            });
+        return result;
+    }
+</script>

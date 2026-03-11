@@ -1,0 +1,84 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit http://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@model List<_Menue>
+@{
+    Layout = null;
+    int Lan = CurrentSetLanguage.Lan;
+    DateConvert dc = new DateConvert();
+}
+<div class="row rowPosts">
+    @foreach (var item in Model)
+    {
+        foreach (var post in item._Posts.Where(a => a.isShow).ToList())
+        {
+            <div class="col-lg-4 col-md-6 col-sm-6 col-xs-6 term-box divPosts" id="div@(post.ID_P)" style="margin-bottom:35px">
+                <div class="hovereffect" onMouseOver="chengeDisplayover('@(post.ID_P)')" onMouseOut="chengeDisplayoverout('@(post.ID_P)')">
+                    <img class="img-responsive imagepost" src="@post._Images.FirstOrDefault().Path_Img" alt="" style="width:100%;height:200px">
+                    <div class="overlay">
+                        <h2 id="@(post.ID_P)" class="titlePost">@(post.Title.Split('/')[Lan] )</h2>
+                        <div style="display:none" id="divShowSeeLikeCount@(post.ID_P)" class="titlePost divShowSeeLikeCount">
+                            <ul>
+                                <li>
+                                    &#9825;@(post.like.Count() )
+                                </li>
+                                <li>
+                                    &#128065; @post.Seen
+                                </li>
+                                <li>&#128172; @post.comment.Where(a => a.Accept).Count()
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divtitlePost" style="border-right:solid 1px #ddd;border-bottom:solid 1px #ddd;border-left:solid 1px #ddd;padding-right:10px;padding-left:3px; padding-top:200PX">
+                    <h2 title="@post.Title.Split('/')[Lan]" style="color:#808080;font-size:20px">@(post.Title.Split('/')[Lan].Length > 26 ? post.Title.Split('/')[Lan].Substring(0, 24) + "..." : post.Title.Split('/')[Lan] )</h2>
+                </div>
+                <div class="col-lg-12 " style="border-right:solid 1px #ddd;border-bottom:solid 1px #ddd;border-left:solid 1px #ddd;padding-top:20PX;padding-bottom:15px">
+                    <div class="col-lg-6" style="text-align:left">
+                        @{
+                            string title1 = item.GrandFather != null ? item.GrandFather.Name.Split('/')[Lan] + ">" : "";
+                            string title2 = item.Father != null ? item.Father.Name.Split('/')[Lan] + ">" : "";
+                            string title3 = item != null ? item.Name.Split('/')[Lan] + ">" : "";
+                        }
+                        <a href="/post?id=@(post.ID_P)&&title=@(title1 + title2 + title3 + post.Title.Split('/')[Lan])" class=" btnBoy">بیشتر </a>
+                    </div>
+                    <div class="col-lg-6" style="text-align: right;margin-top: 6px;">
+                        @if (Lan == 0)
+                        {
+                            <label style="font-size: 10px;color: #a39999;">@(dc.GermanToPersian(post.Date))</label>
+
+                        }
+                        else
+                        {
+                            <label style="font-size: 10px;color: #a39999;">@(post.Date.ToShortDateString())</label>
+
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+<div style="text-align:left" class="row">
+    <div class="col-lg-12">
+        <div class="col-lg-6">
+
+            <div>
+
+                @for (int i = 0; i < (int)Math.Ceiling((double)ViewBag.count / ViewBag.pagesize); i++)
+                {
+                    <a id="btnPagination@(i)" onclick="ChangePage('@i')" page="@i" class="btnPages btn btn-@(ViewBag.page == i ? "primary" : "default")">
+                        @(i + 1)
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+
+            <div style="float: left;display:none" id="divLoading" class="loader"></div>
+        </div>
+    </div>
+
+</div>

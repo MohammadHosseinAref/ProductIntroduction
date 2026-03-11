@@ -1,0 +1,203 @@
+﻿@model List<_Menue>
+@{
+    int Lan = CurrentSetLanguage.Lan;
+}
+<div style="background-color:#2c373b">
+
+    <div class="container">
+        <div class="main-menu">
+            <ul class="hidden-sm hidden-xs">
+                <li class="">
+                    <a href="/home/">
+                        @(Lan == 0 ? "صفحه اصلی" : "home")
+                    </a>
+                </li>
+
+                @foreach (_Menue GPMenue in Model.Where(a => a.GrandFather_id == null && a.Father_id == null).OrderBy(a => a.order).ToList())
+                {
+                    ProductIntroduction.Extensions.SDK.FirstPage.isHomePage = false;
+                    <li class="@(GPMenue.GrandFathers.Count()>0?"has-child":"")">
+                        @{
+                            string url = "/" + GPMenue.subjectCategories.Controller + "/" +
+                                GPMenue.subjectCategories.Action + "/?" +
+                                GPMenue.subjectCategories.Parametr1 + "=" + GPMenue.ID_Me + "&&" +
+                                GPMenue.subjectCategories.Parametr2 + "=" + (int)TypeMenue.سر_منو +
+                                "&&" + GPMenue.subjectCategories.Parametr3 + "=" + GPMenue.Name.Split('/')[Lan];
+                        }
+                        <a href="@url">
+                            @GPMenue.Name.Split('/')[Lan]
+                        </a>
+                        @if (GPMenue.GrandFathers.Where(a => a.Father_id == null).Count() > 0)
+                        {
+                            <div class="drop-down-menu drop-right" style="margin-top:40px">
+                                <ul>
+                                    @foreach (var C_Menue in GPMenue.GrandFathers.Where(a => a.Father_id == null).ToList())
+                                    {
+                                        <li class="@(C_Menue.Fathers.Count() > 0 ? "has-child" : "" )">
+
+                                            @{string url2 =
+                                                                                      "/" + C_Menue.subjectCategories.Controller + "/" +
+                                                                                      C_Menue.subjectCategories.Action + "/?" +
+                                                                                      C_Menue.subjectCategories.Parametr1 + "=" +
+                                                                                      C_Menue.ID_Me + "&&" +
+                                                                                      C_Menue.subjectCategories.Parametr2 + "=" +
+                                                                                      (int)TypeMenue.زیر_منو1 + "&&" +
+                                                                                      C_Menue.subjectCategories.Parametr3 + "=" +
+                                                                                      C_Menue.Name.Split('/')[Lan] + " < " + GPMenue.Name.Split('/')[Lan];
+                                            }
+                                            <a href="@url2">
+                                                @C_Menue.Name.Split('/')[Lan]
+                                            </a>
+                                            @if (C_Menue.Fathers.Count > 0)
+                                            {
+                                                <div class="drop-down-menu drop-right">
+                                                    <ul>
+                                                        @foreach (_Menue SC_Menue in C_Menue.Fathers.ToList())
+                                                        {
+                                                            <li>
+                                                                @{
+                                                                    string url3 = "/" + SC_Menue.subjectCategories.Controller + "/" +
+                                                                                SC_Menue.subjectCategories.Action + "/?" +
+                                                                                SC_Menue.subjectCategories.Parametr1 + "=" +
+                                                                                SC_Menue.ID_Me + "&&" +
+                                                                                SC_Menue.subjectCategories.Parametr2 + "=" +
+                                                                                (int)TypeMenue.زیر_منو2 + "&&" +
+                                                                                SC_Menue.subjectCategories.Parametr3 + "=" +
+                                                                                SC_Menue.Name.Split('/')[Lan] + " < " + C_Menue.Name.Split('/')[Lan] + " < " + GPMenue.Name.Split('/')[Lan];
+                                                                }
+                                                                <a href="@url3">
+                                                                    @SC_Menue.Name.Split('/')[Lan]
+                                                                </a>
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                </div>
+
+                                            }
+                                        </li>
+                                    }
+
+
+                                </ul>
+                            </div>
+
+                        }
+
+                    </li>
+                }
+                <!--#region main  -->
+                <!--#endregion -->
+
+            </ul>
+            <!--Start M-Menu-->
+            <a id="m-menu-btn" class="hidden-lg hidden-md">
+                <i class="fal fa-bars"></i>
+            </a>
+            <section class="m-menu hidden-lg hidden-md" id="m-menu">
+                <div class="m-menu-box" id="m-menu-box" style="overflow:scroll">
+                    <a id="m-menu-close" class="m-menu-close">
+                        <i class="fal fa-times"></i>
+                    </a>
+                    <ul>
+                        @foreach (_Menue GPMenue in Model.Where(a => a.GrandFather_id == null && a.Father_id == null).OrderBy(a=>a.order).ToList())
+                        {
+                            ProductIntroduction.Extensions.SDK.FirstPage.isHomePage = false;
+
+                            <li class="@(GPMenue.GrandFathers.Count()>0?"has-child":"")">
+                                @{
+                                    string url = "/" + GPMenue.subjectCategories.Controller + "/" +
+                                        GPMenue.subjectCategories.Action + "/?" +
+                                        GPMenue.subjectCategories.Parametr1 + "=" + GPMenue.ID_Me + "&&" +
+                                        GPMenue.subjectCategories.Parametr2 + "=" + (int)TypeMenue.سر_منو +
+                                        "&&" + GPMenue.subjectCategories.Parametr3 + "=" + GPMenue.Name.Split('/')[Lan];
+                                }
+                                @if (GPMenue.GrandFathers.Count() > 0)
+                                {
+                                    <a data-toggle="collapse" data-target="#f-sub-menu@(GPMenue.ID_Me)">
+                                        @GPMenue.Name.Split('/')[Lan]
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a href="@url">
+                                        @GPMenue.Name.Split('/')[Lan]
+                                    </a>
+                                }
+
+                                @if (GPMenue.GrandFathers.Where(a => a.Father_id == null).Count() > 0)
+                                {
+                                    <div id="f-sub-menu@(GPMenue.ID_Me)" class="collapse m-sub-menu">
+                                        <ul>
+                                            @foreach (var C_Menue in GPMenue.GrandFathers.Where(a => a.Father_id == null).ToList())
+                                            {
+                                            <li class="@(C_Menue.Fathers.Count() > 0 ? "has-child" : "" )">
+
+                                                @{string url2 =
+                                                                                                        "/" + C_Menue.subjectCategories.Controller + "/" +
+                                                                                                        C_Menue.subjectCategories.Action + "/?" +
+                                                                                                        C_Menue.subjectCategories.Parametr1 + "=" +
+                                                                                                        C_Menue.ID_Me + "&&" +
+                                                                                                        C_Menue.subjectCategories.Parametr2 + "=" +
+                                                                                                        (int)TypeMenue.زیر_منو1 + "&&" +
+                                                                                                        C_Menue.subjectCategories.Parametr3 + "=" +
+                                                                                                        C_Menue.Name.Split('/')[Lan] + " < " + GPMenue.Name.Split('/')[Lan];
+                                                }
+                                                @if (C_Menue.Fathers.Count() > 0)
+                                                {
+                                                    <a data-toggle="collapse" data-target="#cat@(C_Menue.ID_Me)-sub-items">
+                                                        @C_Menue.Name.Split('/')[Lan]
+                                                    </a>
+                                                }
+                                                else
+                                                {
+
+                                                    <a href="@url2">
+                                                        @C_Menue.Name.Split('/')[Lan]
+                                                    </a>
+                                                }
+
+                                                @if (C_Menue.Fathers.Count > 0)
+                                                {
+                                                    <div id="cat@(C_Menue.ID_Me)-sub-items" class="collapse">
+                                                        <ul>
+                                                            @foreach (_Menue SC_Menue in C_Menue.Fathers.ToList())
+                                                            {
+                                                                <li>
+                                                                    @{
+                                                                        string url3 = "/" + SC_Menue.subjectCategories.Controller + "/" +
+                                                                                    SC_Menue.subjectCategories.Action + "/?" +
+                                                                                    SC_Menue.subjectCategories.Parametr1 + "=" +
+                                                                                    SC_Menue.ID_Me + "&&" +
+                                                                                    SC_Menue.subjectCategories.Parametr2 + "=" +
+                                                                                    (int)TypeMenue.زیر_منو2 + "&&" +
+                                                                                    SC_Menue.subjectCategories.Parametr3 + "=" +
+                                                                                    SC_Menue.Name.Split('/')[Lan] + " < " + C_Menue.Name.Split('/')[Lan] + " < " + GPMenue.Name.Split('/')[Lan];
+                                                                    }
+                                                                    <a href="@url3">
+                                                                        @SC_Menue.Name.Split('/')[Lan]
+                                                                    </a>
+                                                                </li>
+                                                            }
+                                                        </ul>
+                                                    </div>
+
+                                                }
+
+                                            </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div class="m-overly" id="m-overly">
+
+                </div>
+            </section>
+            <!--End M-Menu-->
+        </div>
+    </div>
+</div>

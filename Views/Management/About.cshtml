@@ -1,0 +1,87 @@
+﻿
+@{
+    ViewData["Title"] = "About";
+    Layout = "~/Views/Shared/_LayoutManagementSite.cshtml";
+}
+<link href="~/cssTextEditor/editor.css" rel="stylesheet" />
+<script src="~/cssTextEditor/editor.js"></script>
+
+<div>
+    <div id="ToastDiv"></div>
+    <div class="container-fluid" style="margin-top:20px;text-align:center!important">
+        <div class="row" style="direction:rtl">
+            <div class="col-xs-12 " style="width:100%">
+                <form class="form-horizontal" id="formAbout" action="/api/PostApi/SaveAbout" method="post" enctype='multipart/form-data'>
+
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <input type="hidden" name="Body" id="setDataBody" value="" />
+                            @{string lan = "";}
+                            @foreach (var item in Languages.List())
+                            {
+                                lan += item.fieldName + "/";
+                                <span>متن @item.lable</span>
+                                <div id="txtEditor@(item.fieldName)"></div>
+                            }
+                            <input type="hidden" id="AllLangues" value="@lan" />
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group row" style="margin-top:50px">
+                            <div class="col-sm-12 ">
+                                <button type="reset" class="btn btn-secondary">Cancel</button>
+                                <button type="submit" class="btn btn-primary" style="min-width:110px"> save</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $("#formAbout").submit(function (event) {
+        event.preventDefault();
+        getBody();
+        $.ajax({
+            url: $(this).attr("action"),
+            type: $(this).attr("method"),
+            datatype: "JSON",
+            data: new FormData(this),
+            processData: false,
+            contentType: false,
+            beforeSend: function () {
+                fu_MyToast("success", "لطفا منتظر باشید");
+            },
+            complete: function () {
+                // hide loading GIF
+            },
+            success: function (result) {
+                if (result.status == 200 && result.message == true) {
+                    fu_MyToast("success", "ذخیره موفق آمیز بود");
+                    setTimeout(function () {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    fu_MyToast("warning", result.message);
+                }
+            }
+        })
+    })
+    function getBody() {
+        var lan = $("#AllLangues").val().split('/');
+        var value = "";
+        for (var i = 0; i < lan.length - 1; i++) {
+            value += document.getElementsByClassName("Editor-editor")[i].innerHTML + "__*TheEndFile*__";
+        }
+        $("#setDataBody").val(value.substring(0, value.length - 16));
+    }
+
+    $(function () {
+        var lan = $("#AllLangues").val().split('/');
+        for (var i = 0; i < lan.length - 1; i++) {
+            $("#txtEditor" + lan[i]).Editor();
+        }
+    })
+</script>

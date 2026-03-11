@@ -1,0 +1,450 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DatePalm</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    @*<link href="~/css/fontawesome.css" rel="stylesheet" />*@
+    <link href="~/css/light.css" rel="stylesheet" />
+    <link href="~/css/style.css" rel="stylesheet" />
+    <style>
+        #slides {
+            position: relative;
+            height: 30px;
+            list-style-type: none;
+        }
+
+        .slide {
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            z-index: 1;
+            -webkit-transition: opacity 1s;
+            -moz-transition: opacity 1s;
+            -o-transition: opacity 1s;
+            transition: opacity 1s;
+        }
+
+        .showing {
+            opacity: 1;
+            z-index: 2;
+        }
+
+
+
+        /*
+        non-essential styles:
+        just for appearance; change whatever you want
+        */
+
+        .slide {
+            box-sizing: border-box;
+            color: #fff;
+        }
+    </style>
+    <link href="~/css/myStile.css" rel="stylesheet" />
+    <link href="~/css/TopToast/toast.css" rel="stylesheet" />
+
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+
+</head>
+@{ 
+    int Lan = CurrentSetLanguage.Lan;
+}
+<body style="text-align:@(Lan>=1?"left":"")">
+    <!--#region TOP1  -->
+   
+    <div class="container-fluid" style="border-bottom:1px solid #dedede;font-size:13px  ; background-color:#2c373b">
+        <div class="row" style="border-bottom:1px solid #dedede;background-color:white">
+            <div class="container">
+                <div class="col-lg-12 textAlineleft">
+                    <div class="col-xs-2">
+                            @if (User.Identity.Name == null)
+                            {
+                        <span>
+                                <img src="~/images//loginUser.png" style="cursor:help;width:30px;height:30px" data-toggle="modal" data-target="#modalLoginForm" alt="Login" />
+                        </span>
+                            }
+                            else
+                            {
+                                <form action="/api/AccountApi/Logout" method="get">
+                                    <button type="submit" style="border: none;" id="Logoutbtn" class="nav-link logout">خروج </button>
+                                </form>
+
+                            }
+                        <a href="/home/ChangeLan?item=1">
+                            <img src="~/images/Icons/English-Flag-icon.png" alt="English" />
+                        </a>
+                        <a href="/home/ChangeLan?item=0">
+                            <img src="~/images/Icons/Iran-Flag-icon.png" alt="Iran" />
+                        </a>
+                        @if (User.Identity.Name != null) { 
+                        <h5 style="color:#a79090">
+                            @User.Identity.Name
+                        </h5>
+                        }
+                    </div>
+                    <div class="col-lg-6">
+                        <img src="~/images/CMS-logo.png" class="img-responsive" width="100%" style="height:48px !important" />
+
+                    </div>
+                    <link href="~/css/socialNetwork.css" rel="stylesheet" />
+                    <div class="col-xs-4 textAlineRight">
+
+                        <script src="~/js/fontawesomess.js"></script>
+                        <div class="rounded-social-buttons">
+                            <a class="social-button facebook" href="https://www.facebook.com/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                            <a class="social-button twitter" href="https://www.twitter.com/" target="_blank"><i class="fab fa-twitter"></i></a>
+                            <a class="social-button linkedin" href="https://www.linkedin.com/" target="_blank"><i class="fab fa-linkedin"></i></a>
+                            <a class="social-button youtube" href="https://www.youtube.com/" target="_blank"><i class="fab fa-youtube"></i></a>
+                            <a class="social-button instagram" href="https://www.instagram.com/" target="_blank"><i class="fab fa-instagram"></i></a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @(await Component.InvokeAsync("MenueSite"))
+
+
+    </div>
+    <div class="modal fade" id="modalLoginForm" tabindex="-1" role="dialog" aria-labelledby="myModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header text-center">
+                    <div class="tabs">
+                        <ul class="tabs-nav">
+                            <li id="liTab-1"><a onclick="changeShow(1)" href="#tab-1">ورد</a></li>
+                            <li id="liTab-2"><a onclick="changeShow(2)" href="#tab-2">ثبت نام</a></li>
+                        </ul>
+                        <div class="tabs-stage">
+                            <div id="tab-1">
+                                <form id="LoginForm" action="/api/AccountApi/Login" method="post">
+                                    <h3 id="resultLogin"></h3>
+                                    <div class="modal-body mx-3">
+                                        <div class="md-form mb-5">
+                                            <i class="fas fa-envelope prefix grey-text"></i>
+                                            <input type="email" id="loEmail_username" placeholder="ایمیل" class="form-control">
+                                        </div>
+
+                                        <div class="md-form mb-4">
+                                            <i class="fas fa-lock prefix grey-text"></i>
+                                            <input type="password" id="loPass" placeholder="رمز عبور" class="form-control validate">
+                                        </div>
+
+                                    </div>
+                                    <button class="btn btn-default" type="submit">ورود</button>
+                                </form>
+                            </div>
+                            <div id="tab-2">
+                                <h3 style="color:aqua" id="resultRegister"></h3>
+                                <form id="RegisterForm">
+                                    <div class="col-lg-12">
+
+                                        <div class="col-lg-6">
+                                            <label>شماره تماس</label>
+                                            <input type="number" class="form-control" name="Phone" id="Phone" value="" />
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <label>ایمیل</label>
+                                            <input type="text" class="form-control" name="Email_username" id="Email_username" value="" />
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-12">
+
+                                        <div class="col-lg-6">
+                                            <label>تکرار رمز عبور</label>
+                                            <input type="password" class="form-control" name="Pass2" id="Pass2" value="" />
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <label>رمز عبور</label>
+                                            <input type="password" class="form-control" name="Pass" id="Pass" value="" />
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-default" type="submit" style="margin-top:20px"> Register</button>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-center">
+                    <button data-dismiss="modal" class="btn btn-danger">خروج</button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+
+    </script>
+    <!--#endregion -->
+    <style>
+
+        .tabs {
+            max-width: 538px;
+        }
+
+        .tabs-nav li {
+            float: left;
+            width: 50%;
+        }
+
+            .tabs-nav li:first-child a {
+                border-right: 0;
+                border-top-left-radius: 6px;
+            }
+
+            .tabs-nav li:last-child a {
+                border-top-right-radius: 6px;
+            }
+
+        .tabs a {
+            background: #eaeaed;
+            border: 1px solid #cecfd5;
+            color: #0087cc;
+            display: block;
+            font-weight: 600;
+            padding: 10px 0;
+            text-align: center;
+            text-decoration: none;
+        }
+
+            .tabs a:hover {
+                color: #ff7b29;
+            }
+
+        .tab-active a {
+            background: #fff;
+            border-bottom-color: transparent;
+            color: #2db34a;
+            cursor: default;
+        }
+
+        .tabs-stage {
+            border: 1px solid #cecfd5;
+            border-radius: 0 0 6px 6px;
+            border-top: 0;
+            clear: both;
+            padding: 24px 30px;
+            position: relative;
+            top: -1px;
+        }
+    </style>
+    <script>
+        $("#LoginForm").submit(function (event) {
+            event.preventDefault();
+            
+            var datas = {
+                'Email_username': $("#loEmail_username").val(),
+                'Pass': $("#loPass").val()
+            }
+            $.ajax({
+                url: "/api/AccountApi/Login",
+                type: "post",
+                contentType: 'application/json',
+                datatype: "JSON",
+                data: JSON.stringify(datas),
+                beforeSend: function () {
+
+                },
+                complete: function () {
+                    // hide loading GIF
+                },
+                success: function (result) {
+                    if (result.status == 200) {
+                        $("#resultLogin").html(result.message)
+                        $("#LoginForm").trigger("reset");
+                        setTimeout(function () {
+                            window.location.reload();
+                        },2000)
+                    } else {
+                        $("#resultLogin").css('color', '#ce7e7e');
+                        $("#resultLogin").html(result.message)
+                    }
+                },
+                error: function (result) {
+                    $("#resultLogin").css('color', '#ce7e7e');
+                    $("#resultLogin").html(result.responseJSON["message"])
+                }
+            })
+        })
+        $("#RegisterForm").submit(function (event) {
+            event.preventDefault();
+            if ($("#pass").val() != $("#pass").val()) {
+                return;
+            }
+            var datas = {
+                'Email_username': $("#Email_username").val(),
+                'Pass': $("#Pass").val(),
+                'Phone': $("#Phone").val(),
+            }
+            $.ajax({
+                url: "/api/AccountApi/Register",
+                type: "post",
+                contentType: 'application/json',
+                datatype: "JSON",
+                data: JSON.stringify(datas),
+                beforeSend: function () {
+
+                },
+                complete: function () {
+                    // hide loading GIF
+                },
+                success: function (result) {
+                    console.log(result)
+                    if (result.status == 200) {
+                        $("#resultRegister").html(result.message)
+                        $("#RegisterForm").trigger("reset");
+                    } else {
+                        $("#resultRegister").css('color', '#ce7e7e');
+                        $("#resultRegister").html(result.message)
+                    }
+                },
+                error: function (result) {
+                    $("#resultRegister").css('color', '#ce7e7e');
+                    $("#resultRegister").html(result.responseJSON["message"])
+                }
+            }).done(function (resut) {
+            })
+        })
+        // Change tab class and display content
+        function changeShow(type) {
+            $('.tabs-nav li').removeClass('tab-active');
+            if (type == 1) {
+                $('.tabs-nav li:first').addClass('tab-active');
+                $('#tab-2').hide();
+                $('#tab-1').show();
+            } else {
+                $('.tabs-nav li:last').addClass('tab-active');
+                $('#tab-1').hide();
+                $('#tab-2').show();
+
+            }
+        }
+        $(function () {
+            // Show the first tab by default
+            $('.tabs-stage div:first').show();
+            $('.tabs-nav li:first').addClass('tab-active');
+
+            $('#tab-2').hide();
+
+        })
+    </script>
+    @*background-image:url('/b1.jpg');*@
+    <div class="container-fluid" style=" background-repeat:no-repeat;background-size: cover;min-height:300px;padding: 33px;margin: 0px;">
+        <div class="container" style="background-color:white;">
+            <!--#region TOP3 -->
+            <div class="row">
+                <div class="col-sm-12">
+                </div>
+            </div>
+            <!--#endregion -->
+            <!-- Start Main-Menu -->
+            <section></section>
+            <!-- End Main-Menu -->
+            <!-- Start site map -->
+            <!--#endregion -->
+            <!-- Start body -->
+            <section class="">
+                <div class="row container body-content">
+                    <!-- body -->
+                    @RenderBody()
+                    @*<div class="col-sm-8">
+
+                        </div>
+                        #endregion
+                        <div class="col-sm-4 col-md-4" style="margin-top: 60px;padding:50px">
+                            <div class="row">
+                                <div class="lineRightBlack">
+                                    <h3>FOLLOW US</h3>
+                                </div>
+                            </div>
+                            @(await Component.InvokeAsync("MoreClick"))
+                        </div>*@
+                </div>
+            </section>
+            <!--#endregion -->
+
+        </div>
+
+    </div>
+    <!--#region TOP4 -->
+    <!--#endregion -->
+        @(await Component.InvokeAsync("Footer"))
+
+    <div class="modal fade" id="video-modal" role="dialog">
+        <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-body">
+                    <video controls>
+                        <source src="https://hw5.cdn.asset.aparat.com/aparat-video/960df857f0cc5c285cb159d44659383e15758189-480p__14261.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        //function openCity(evt, cityName) {
+        //    var i, tabcontent, tablinks;
+        //    tabcontent = document.getElementsByClassName("tabcontent");
+        //    for (i = 0; i < tabcontent.length; i++) {
+        //        tabcontent[i].style.display = "none";
+        //    }
+        //    tablinks = document.getElementsByClassName("tablinks");
+        //    for (i = 0; i < tablinks.length; i++) {
+        //        tablinks[i].className = tablinks[i].className.replace(" active", "");
+        //    }
+        //    document.getElementById(cityName).style.display = "block";
+        //    evt.currentTarget.className += " active";
+        //}
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            $("#m-menu-btn").click(function () {
+                $("#m-menu").removeClass("hid");
+                $("#m-menu-box").removeClass("hid");
+                $("#m-menu").addClass("show");
+                $("#m-menu-box").addClass("show");
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+            $("#m-overly").click(function () {
+                $("#m-menu").removeClass("show");
+                $("#m-menu-box").removeClass("show");
+                $("#m-menu").addClass("hid");
+                $("#m-menu-box").addClass("hid");
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+            $("#m-menu-close").click(function () {
+                $("#m-menu").removeClass("show");
+                $("#m-menu-box").removeClass("show");
+                $("#m-menu").addClass("hid");
+                $("#m-menu-box").addClass("hid");
+            });
+        });
+    </script>
+
+    <script>
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+﻿
+<style>
+    ul li {
+        font-family: initial;
+        font-size: x-large;
+    }
+</style>
+<nav class="side-navbar">
+    <!-- Sidebar Header-->
+    <div class="sidebar-header d-flex align-items-center">
+        <div class="avatar">
+            @*<img src="~/_Layout/img/avatar-1.jpg" alt="..." class="img-fluid rounded-circle">*@
+            <h1></h1>
+        </div>
+        <div class="title">
+            <h1 class="h4" id="TitleH4"></h1>
+            <p id="TitleP">
+            </p>
+        </div>
+    </div>
+
+    <script>
+        $(function () {
+            var url = window.location.href
+            var spliturl = url.split('/')
+            var count = spliturl.length;
+            var myurl = spliturl[count - 2] + "/" + spliturl[count - 1];
+            $("#menueList .active").removeClass("active");
+            $("#menueList .show").removeClass("show");
+            $("#cat_menue").attr("aria-expanded", false);
+            $("#cat_Post").attr("aria-expanded", false);
+
+            switch (myurl) {
+                case "Management/Main":
+                    $("#topTitleMaP").html("خانه")
+                    $("#li_MainMenue").addClass("active");
+                    break;
+                case "Management/Menue?type=Category":
+                    $("#topTitleMaP").html("خانه >ثبت منو")
+                    $("#cat_menue").attr("aria-expanded", true);
+                    $("#type_Category").addClass("active");
+                    $("#DropdownMenue").addClass("show");
+                    
+                    break;
+                case "Management/Menue?type=SubCategory":
+                    $("#topTitleMaP").html("خانه >ثبت منو")
+                    $("#cat_menue").attr("aria-expanded", true);
+                    $("#type_SubCategory").addClass("active");
+
+                    $("#DropdownMenue").addClass("show");
+
+                    break;
+                case "Management/Post":
+                    $("#topTitleMaP").html("خانه >ثبت پست")
+                    $("#cat_Post").attr("aria-expanded", true);
+                    $("#InsertCategoryPost").addClass("active");
+
+                    $("#DropdownPost").addClass("show");
+
+                    break;
+                case "Management/PostSub":
+                    $("#topTitleMaP").html("خانه >ثبت پست")
+                    $("#cat_Post").attr("aria-expanded", true);
+                    $("#InsertSubCategoryPost").addClass("active");
+
+                    $("#DropdownPost").addClass("show");
+
+                    break;
+                default:
+                    //$("#topTitleMaP").html("خانه")
+                    //$("#li_Menue").addClass("active");
+                    break;
+            }
+        })
+        function setUrl(title) {
+
+            $("#topTitleMaP").html(title)
+        }
+    </script>
+    <!-- Sidebar Navidation Menus-->
+    <span class="heading MyMenueStyle">منو</span>
+    <ul class="list-unstyled" id="menueList">
+        <li id="li_MainMenue"><a href="/Management/main">خانه <i class="icon-home"></i></a></li>
+
+        <li>
+            <a href="#DropdownMenue" id="cat_menue" style="padding-right: 40px" aria-expanded="true" data-toggle="collapse"> منو <i class="icon-interface-windows"></i></a>
+            <ul id="DropdownMenue" class="collapse list-unstyled">
+                @if (User.IsInRole("ManegmentSite"))
+                {
+                }
+                <li><a href="/Management/SubjectCategories">ثبت گروه</a></li>
+                <li id="type_Category"><a href="/Management/Menue">ثبت منو</a></li>
+                @*<li id="type_SubCategory"><a href="/Management/Menue?type=SubCategory&&TypeMenue=@((int)TypeMenue.پست)">ثبت زیر دسته</a></li>*@
+            </ul>
+        </li>
+
+        <li>
+            <a href="#DropdownPost" id="cat_Post" style="padding-right: 40px" aria-expanded="true" data-toggle="collapse">پست<i class="icon-interface-windows"></i></a>
+            <ul id="DropdownPost" class="collapse list-unstyled">
+                <li id="InsertCategoryPost"><a href="/Management/Post/type?=groups">سرمنو</a></li>
+                <li id="InsertCategoryPost"><a href="/Management/Post/type?=category">زیرمنو1</a></li>
+                <li id="InsertSubCategoryPost"><a href="/Management/Post/type?=subCategory">زیر منو2</a></li>
+
+            </ul>
+        </li>
+
+        <li id="li_Gallery"><a href="/Management/Slider">اسلایدر <i class="icon-interface-windows"></i></a></li>
+        <li id="li_about"><a href="/Management/About">درباره<i class="icon-interface-windows"></i></a></li>
+        <li id="li_about"><a href="/Management/Users">لیست کاربران<i class="icon-interface-windows"></i></a></li>
+
+    </ul>
+
+
+</nav>

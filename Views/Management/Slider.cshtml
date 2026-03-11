@@ -1,0 +1,144 @@
+﻿
+@{
+    ViewData["Title"] = "Slider";
+    Layout = "~/Views/Shared/_LayoutManagementSite.cshtml";
+}
+@model List<_Slider>
+<div>
+    <div class="container-fluid" style="margin-top:20px;text-align:center!important">
+        <div class="row" style="direction:rtl">
+            <form class="form-horizontal" id="formSlider" action="/api/SliderApi/Save" method="post" enctype='multipart/form-data'>
+
+                <div class="col-xs-12 " style="width:100%">
+                    <div class="row">
+                        <div>
+                            <span style="color:red">*</span>
+                            تصاویر
+                        </div>
+                        <input required type="file" id="gallery-photo-add" name="filefield" multiple="multiple" accept="image/*">
+                    </div>
+                    <div class="row">
+                        <div class="gallery" style="text-align:right"></div>
+                    </div>
+                    <div class="form-group row" style="margin-top:50px">
+                        <div class="col-sm-12 ">
+                            <button type="reset" class="btn btn-secondary">Cancel</button>
+                            <button type="submit" class="btn btn-primary" style="min-width:110px"> save</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-close">
+        <div class="dropdown">
+            <button type="button" id="closeCard3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="dropdown-toggle"><i class="fa fa-ellipsis-v"></i></button>
+            <div aria-labelledby="closeCard3" class="dropdown-menu dropdown-menu-right has-shadow"><a href="#" class="dropdown-item remove"> <i class="fa fa-times"></i>Close</a><a href="#" class="dropdown-item edit"> <i class="fa fa-gear"></i>Edit</a></div>
+        </div>
+    </div>
+    <div class="card-header align-items-center">
+        <h3 class="h4" style="margin-right:20px">  </h3>
+    </div>
+    <div class="card-body" dir="rtl">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>تصویر</th>
+                        <th>حذف</th>
+                    </tr>
+                </thead>
+                @{int counter = 1;}
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@(counter++)</td>
+                            <td><img class="img img-responsive img-circle" style="width:60px;height:60px" src="@item.Path_SL" alt="تصویر" /></td>
+                            <td><button class="btn btn-warning btn-sm" onclick="DeleteItem(@item.ID_SL)">حذف</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function DeleteItem(id) {
+        var result = confirm("آیا از حذف اطمینان دارید؟");
+        if (result) {
+            $.ajax({
+                url: "/api/SliderApi/Delete/" + id,
+                type: "DELETE",
+                datatype: "JSON",
+                processData: false,
+                contentType: false,
+                beforeSend: function () {
+                    fu_MyToast("success", "لطفا منتظر باشید");
+                },
+                complete: function () {
+                    // hide loading GIF
+                },
+                success: function (result) {
+                    if (result.status == 200 && result.message == true) {
+                        window.location.reload();
+                    } else {
+                        fu_MyToast("warning", result.message);
+                    }
+                },
+            })
+        }
+    }
+    $("#formSlider").submit(function (event) {
+        event.preventDefault();
+        $.ajax({
+            url: $(this).attr("action"),
+            type: $(this).attr("method"),
+            datatype: "JSON",
+            data: new FormData(this),
+            processData: false,
+            contentType: false,
+            beforeSend: function () {
+                fu_MyToast("success", "لطفا منتظر باشید");
+            },
+            complete: function () {
+                // hide loading GIF
+            },
+            success: function (result) {
+                if (result.status == 200 && result.message == true) {
+                    fu_MyToast("success", "ذخیره موفق آمیز بود");
+                    setTimeout(function () {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    fu_MyToast("warning", result.message);
+                }
+            }
+        })
+    })
+    // Multiple images preview in browser
+    var imagesPreview = function (input, placeToInsertImagePreview) {
+
+        if (input.files) {
+            var filesAmount = input.files.length;
+
+            for (i = 0; i < filesAmount; i++) {
+                var reader = new FileReader();
+
+                reader.onload = function (event) {
+                    $($.parseHTML('<img>')).attr('src', event.target.result).addClass("img-responsive").prop("width", "400").prop("height", "200").css("margin-right", "100px").css("margin-top", "20px").appendTo(placeToInsertImagePreview);
+                }
+
+                reader.readAsDataURL(input.files[i]);
+            }
+        }
+
+    };
+    $('#gallery-photo-add').on('change', function () {
+        imagesPreview(this, 'div.gallery');
+    });
+</script>

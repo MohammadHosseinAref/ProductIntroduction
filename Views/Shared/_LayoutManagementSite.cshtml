@@ -1,0 +1,207 @@
+﻿
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>مدیریت</title>
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="robots" content="all,follow">
+    <!-- Bootstrap CSS-->
+    <link rel="stylesheet" href="~/__LayoutAdmin/vendor/bootstrap/css/bootstrap.min.css">
+    <!-- Font Awesome CSS-->
+    <link rel="stylesheet" href="~/__LayoutAdmin/vendor/font-awesome/css/font-awesome.min.css">
+    <!-- Fontastic Custom icon font-->
+    <link rel="stylesheet" href="~/__LayoutAdmin/css/fontastic.css">
+    <!-- Google fonts - Poppins -->
+    <link rel="stylesheet" href="~/__LayoutAdmin/css/fontcCss.css">
+    @*<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,700">*@
+    <!-- theme stylesheet-->
+    <link rel="stylesheet" href="~/__LayoutAdmin/css/style.default.css" id="theme-stylesheet">
+    <!-- Custom stylesheet - for your changes-->
+    <link rel="stylesheet" href="~/__LayoutAdmin/css/custom.css">
+    <!-- Favicon-->
+    <link rel="shortcut icon" href="~/images/success-icon.png">
+
+
+    <script src="~/Services/TopToast/MyToast.js"></script>
+
+    <!-- Tweaks for older IEs-->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script><![endif]-->
+    <style>
+        .menu2 {
+            right: 0;
+            min-width: 250px;
+            left: auto;
+            margin-top: 15px;
+            margin-bottom: 0;
+            padding: 15px 0;
+            max-width: 400px;
+            border-radius: 0;
+            border: none;
+            -webkit-box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.1), -2px 0 2px rgba(0, 0, 0, 0.1);
+            box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.1), -2px 0 2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <link href="~/css/TopToast/toast.css" rel="stylesheet" />
+
+</head>
+
+<body style="text-align:right">
+
+    <div class="page">
+        <!-- Main Navbar-->
+        <header class="header">
+            <nav class="navbar">
+                <!-- Search Box-->
+                <div class="search-box">
+                    <button class="dismiss"><i class="icon-close"></i></button>
+                    <form>
+                        <input type="text" style="text-align:center" onkeydown="searchinMenuu(event.key,this.value)" placeholder="جستجو" class="form-control">
+                    </form>
+                </div>
+                <div class="container-fluid">
+                    <div class="navbar-holder d-flex align-items-center justify-content-between">
+                        <!-- Navbar Menu -->
+                        <ul class="nav-menu list-unstyled d-flex flex-md-row align-items-md-center">
+                            <!-- Search-->
+                            <li class="nav-item d-flex align-items-center"><a id="search" href="#"><i class="icon-search"></i></a></li>
+                            <!-- Notifications-->
+                            <li hidden class="nav-item dropdown">
+                                <a id="notifications" rel="nofollow" data-target="#" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="nav-link"><i class="fa fa-bell-o"></i><span class="badge bg-red">12</span></a>
+                                <ul aria-labelledby="notifications" class="dropdown-menu">
+                                    <li>
+                                        <a rel="nofollow" href="#" class="dropdown-item">
+                                            <div class="notification">
+                                                <div class="notification-content"><i class="fa fa-envelope bg-green"></i>You have 6 new messages </div>
+                                                <div class="notification-time"><small>4 minutes ago</small></div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a rel="nofollow" href="#" class="dropdown-item">
+                                            <div class="notification">
+                                                <div class="notification-content"><i class="fa fa-twitter bg-blue"></i>You have 2 followers</div>
+                                                <div class="notification-time"><small>4 minutes ago</small></div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a rel="nofollow" href="#" class="dropdown-item">
+                                            <div class="notification">
+                                                <div class="notification-content"><i class="fa fa-upload bg-orange"></i>Server Rebooted</div>
+                                                <div class="notification-time"><small>4 minutes ago</small></div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a rel="nofollow" href="#" class="dropdown-item">
+                                            <div class="notification">
+                                                <div class="notification-content"><i class="fa fa-twitter bg-blue"></i>You have 2 followers</div>
+                                                <div class="notification-time"><small>10 minutes ago</small></div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li><a rel="nofollow" href="#" class="dropdown-item all-notifications text-center"> <strong>view all notifications                                            </strong></a></li>
+                                </ul>
+                            </li>
+                            <!-- Messages                        -->
+                            <li hidden class="nav-item dropdown">
+                                <a id="messages" rel="nofollow" data-target="#" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="nav-link"><i class="fa fa-envelope-o"></i><span class="badge bg-orange">10</span></a>
+                                <ul aria-labelledby="notifications" class="dropdown-menu">
+                                    <li>
+                                        <a rel="nofollow" href="#" class="dropdown-item d-flex">
+                                            <div class="msg-profile"> <img src="~/__LayoutAdmin/img/avatar-1.jpg" alt="..." class="img-fluid rounded-circle"></div>
+                                            <div class="msg-body">
+                                                <h3 class="h5">Jason Doe</h3><span>Sent You Message</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a rel="nofollow" href="#" class="dropdown-item d-flex">
+                                            <div class="msg-profile"> <img src="~/__LayoutAdmin/img/avatar-2.jpg" alt="..." class="img-fluid rounded-circle"></div>
+                                            <div class="msg-body">
+                                                <h3 class="h5">Frank Williams</h3><span>Sent You Message</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a rel="nofollow" href="#" class="dropdown-item d-flex">
+                                            <div class="msg-profile"> <img src="~/__LayoutAdmin/img/avatar-3.jpg" alt="..." class="img-fluid rounded-circle"></div>
+                                            <div class="msg-body">
+                                                <h3 class="h5">Ashley Wood</h3><span>Sent You Message</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li><a rel="nofollow" href="#" class="dropdown-item all-notifications text-center"> <strong>Read all messages    </strong></a></li>
+                                </ul>
+                            </li>
+                            <!-- Logout    -->
+                            <li class="nav-item">
+                                <form action="/api/AccountApi/Logout" method="get">
+                                    <button type="submit" style="background: transparent;color: white;border: none;" id="Logoutbtn" class="nav-link logout">خروج <i class="fa fa-sign-out"></i></button>
+                                </form>
+                            </li>
+                        </ul>
+                        <!-- Navbar Header-->
+                        <div class="navbar-header">
+                            <!-- Navbar Brand --><a class="navbar-brand" title="برنامه نویس : محمد حسین عارف">
+                                <div class="brand-text brand-big"><strong>مدیریت</strong></div>
+                                <div class="brand-text brand-small"><strong>BD</strong></div>
+                            </a>
+                            <!-- Toggle Button--><a id="toggle-btn" href="#" class="menu-btn active"><span></span><span></span><span></span></a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        <div class="page-content d-flex align-items-stretch">
+            <!-- Side Navbar -->
+            <div class="content-inner" ng-app="myApp">
+                <!-- Page Header-->
+                <header class="page-header">
+                    <div class="container-fluid">
+                        <h2 class="no-margin-bottom" id="topTitleMaP">مدیریت</h2>
+                    </div>
+                </header>
+
+                @RenderBody()
+
+                <!-- Page Footer-->
+                <footer class="main-footer">
+                    <div class="container-fluid">
+                        <div class="row" style="direction:rtl">
+                            <div class="col-sm-4">
+                                <p>مدیریت</p>
+                            </div>
+                            <div class="col-sm-4 text-center">
+                                <p>محمد حسین عارف </p>
+                            </div>
+                            <div class="col-sm-4 text-left">
+                                <p>1.0.0.0</p>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+            @(await Component.InvokeAsync("Menue"))
+        </div>
+    </div>
+    <!-- Javascript files-->
+    @* این اسکریپت را کامن کردم چارت دو اکسپرس کار کرد *@
+    @*<script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>*@
+    <script src="~/__LayoutAdmin/vendor/popper.js/umd/popper.min.js"></script>
+    <script src="~/__LayoutAdmin/vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/__LayoutAdmin/vendor/jquery.cookie/jquery.cookie.js"></script>
+    <script src="~/__LayoutAdmin/vendor/jquery-validation/jquery.validate.min.js"></script>
+    <!-- Main File-->
+    <script src="~/__LayoutAdmin/js/front.js"></script>
+
+
+</body>
+</html>

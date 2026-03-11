@@ -1,0 +1,113 @@
+﻿
+@{
+    ViewData["Title"] = "AnswerComment";
+    Layout = "~/Views/Shared/_LayoutManagementSite.cshtml";
+}
+@model List<_Comments>
+
+<div>
+    <div class="container-fluid" style="margin-top:20px;text-align:center!important">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <form action="/api/CommentApi/Save" method="post" class=" FrmCommentPost">
+                        <input type="hidden" name="whichWrite" value="@((int)TypeWriteComment.مدیر)" />
+                        <input type="hidden" name="Answer_id" value="@ViewBag.idAnswer" />
+                        <input type="hidden" name="ID_P" value="@ViewBag.postid" />
+
+                        <div class="form-group row">
+                            <div class="col-sm-12" dir="rtl">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label>پاسخ</label>
+                                        <textarea class="form-control" name="Text_Co" placeholder="متن پاسخ"></textarea>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success">ارسال</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="row" style="direction:rtl">
+            <div class="col-xs-12 " style="width:100%">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-close">
+                            <div class="dropdown">
+                                <button type="button" id="closeCard3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="dropdown-toggle"><i class="fa fa-ellipsis-v"></i></button>
+                                <div aria-labelledby="closeCard3" class="dropdown-menu dropdown-menu-right has-shadow"><a href="#" class="dropdown-item remove"><i class="fa fa-times"></i></a><a href="#" class="dropdown-item edit"><i class="fa fa-gear"></i></a></div>
+                            </div>
+                        </div>
+                        <div class="card-header align-items-center">
+                            <h3 class="h4" style="margin-right:20px"></h3>
+                        </div>
+                        <div class="card-body" dir="rtl">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>کاربر</th>
+                                            <th>متن</th>
+                                            <th>تاریخ</th>
+                                            <th>تایید</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{ int counter = 0;
+                                            DateConvert dc = new DateConvert();
+                                        }
+                                        @foreach (var item in Model)
+                                        {
+                                            counter += 1;
+                                            <tr>
+                                                <td>@counter</td>
+                                                <td>@item.User.UserName</td>
+                                                <td>@item.Text_Co</td>
+                                                <td>@(dc.GermanToPersian(item.Date_Co))</td>
+                                                <td><button @(item.Accept == true ? "disabled" : "") class="btn btn-sm btn-success" onclick="window.location.href='/Management/AcceptComment?postid=@(item.ID_P)&&commentid=@(item.ID_Co)&&actionPage=2'">@(item.Accept == true ? "تایید شده" : "تایید")</button></td>
+                                            </tr>
+
+                                        }
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(".FrmCommentPost").submit(function (event) {
+        event.preventDefault();
+        $.ajax({
+            url: $(this).attr("action"),
+            type: $(this).attr("method"),
+            datatype: "JSON",
+            data: new FormData(this),
+            processData: false,
+            contentType: false,
+            beforeSend: function () {
+            },
+            complete: function () {
+                // hide loading GIF
+            },
+            success: function (result) {
+                if (result.status == 200 && result.message == true) {
+                    window.location.reload();
+                } else {
+                    fu_MyToast("warning", result.message);
+                }
+            }
+        })
+    })
+
+</script>
